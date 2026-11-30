@@ -1,0 +1,14 @@
+node_modules
+dist
+coverage
+src/generated
+.git
+.gitignore
+.env
+.env.*
+!.env.example
+*.log
+Dockerfile
+docker-compose.yml
+CLAUDE.md
+docs

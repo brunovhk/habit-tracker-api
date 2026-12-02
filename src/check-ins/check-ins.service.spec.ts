@@ -105,6 +105,13 @@ describe('CheckInsService', () => {
     );
   });
 
+  it('rethrows unexpected errors', async () => {
+    const failure = new Error('connection lost');
+    prisma.checkIn.create.mockRejectedValue(failure);
+
+    await expect(service.create(userId, goal.id, {})).rejects.toBe(failure);
+  });
+
   it('does not touch check-ins of a goal the user cannot see', async () => {
     goalsService.findOwned.mockRejectedValue(new NotFoundException());
 

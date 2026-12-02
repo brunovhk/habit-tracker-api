@@ -91,6 +91,13 @@ describe('GoalsService', () => {
     );
   });
 
+  it('rethrows unexpected errors on update', async () => {
+    const failure = new Error('connection lost');
+    prisma.goal.update.mockRejectedValue(failure);
+
+    await expect(service.update(userId, goalId, {})).rejects.toBe(failure);
+  });
+
   it('deletes only an owned goal', async () => {
     prisma.goal.deleteMany.mockResolvedValue({ count: 0 });
 

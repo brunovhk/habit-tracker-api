@@ -1,0 +1,39 @@
+{
+  "rootDir": "..",
+  "projects": [
+    {
+      "displayName": "unit",
+      "rootDir": ".",
+      "moduleFileExtensions": ["js", "json", "ts"],
+      "testEnvironment": "node",
+      "testMatch": ["<rootDir>/src/**/*.spec.ts"],
+      "transform": { "^.+\\.ts$": "ts-jest" }
+    },
+    {
+      "displayName": "e2e",
+      "rootDir": ".",
+      "moduleFileExtensions": ["js", "json", "ts"],
+      "testEnvironment": "node",
+      "testMatch": ["<rootDir>/test/**/*.e2e-spec.ts"],
+      "setupFiles": ["<rootDir>/test/setup-e2e.ts"],
+      "transform": { "^.+\\.ts$": "ts-jest" }
+    }
+  ],
+  "collectCoverageFrom": [
+    "src/**/*.ts",
+    "!src/**/*.spec.ts",
+    "!src/**/*.module.ts",
+    "!src/main.ts",
+    "!src/generated/**"
+  ],
+  "coverageDirectory": "coverage",
+  "coverageThreshold": {
+    "global": { "statements": 95, "branches": 80, "functions": 95, "lines": 95 }
+  },
+  "coverageReporters": [
+    "text",
+    "html",
+    "lcov",
+    ["text-summary", { "file": "summary.txt" }]
+  ]
+}

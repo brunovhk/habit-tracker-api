@@ -1,6 +1,6 @@
 {
   "name": "habit-tracker-api",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "REST API for personal habit and goal tracking with timezone-aware streaks.",
   "author": "Bruno Vieira",
   "private": true,

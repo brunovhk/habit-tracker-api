@@ -7,6 +7,7 @@ import {
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import * as argon2 from 'argon2';
+import { isPrismaError, PrismaErrorCode } from '../common/prisma/prisma-errors';
 import { Prisma } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { AuthTokensResponseDto } from './dto/auth-tokens-response.dto';
@@ -61,10 +62,7 @@ export class AuthService {
         },
       });
     } catch (error: unknown) {
-      if (
-        error instanceof Prisma.PrismaClientKnownRequestError &&
-        error.code === 'P2002'
-      ) {
+      if (isPrismaError(error, PrismaErrorCode.UniqueViolation)) {
         throw new ConflictException('Email is already registered');
       }
       throw error;

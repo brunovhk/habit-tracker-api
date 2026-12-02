@@ -7,6 +7,7 @@ import { CheckInsModule } from './check-ins/check-ins.module';
 import { validateEnvironment } from './config/env.validation';
 import { GoalsModule } from './goals/goals.module';
 import { PrismaModule } from './prisma/prisma.module';
+import { StatsModule } from './stats/stats.module';
 
 @Module({
   imports: [
@@ -19,6 +20,7 @@ import { PrismaModule } from './prisma/prisma.module';
     AuthModule,
     GoalsModule,
     CheckInsModule,
+    StatsModule,
   ],
   controllers: [AppController],
   providers: [AppService],

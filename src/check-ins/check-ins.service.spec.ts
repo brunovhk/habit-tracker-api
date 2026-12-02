@@ -16,6 +16,7 @@ describe('CheckInsService', () => {
     id: randomUUID(),
     isArchived: false,
     effectiveTimezone: 'America/Sao_Paulo',
+    createdAt: new Date('2026-11-01T00:00:00Z'),
   };
   const prisma = { checkIn: { create: jest.fn(), findMany: jest.fn() } };
   const goalsService = { findOwned: jest.fn() };

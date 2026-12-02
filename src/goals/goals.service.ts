@@ -21,6 +21,7 @@ export interface OwnedGoal {
   isArchived: boolean;
   /** The goal's own timezone, or the owner's when it has no override. */
   effectiveTimezone: string;
+  createdAt: Date;
 }
 
 /** Every query is filtered by `userId`, so foreign goals look nonexistent. */
@@ -70,6 +71,7 @@ export class GoalsService {
         id: true,
         isArchived: true,
         timezone: true,
+        createdAt: true,
         user: { select: { timezone: true } },
       },
     });
@@ -81,6 +83,7 @@ export class GoalsService {
       id: goal.id,
       isArchived: goal.isArchived,
       effectiveTimezone: goal.timezone ?? goal.user.timezone,
+      createdAt: goal.createdAt,
     };
   }
 

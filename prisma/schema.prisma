@@ -2,9 +2,12 @@
 // Domain: User -> Goal -> Daily Check-in -> Stats
 
 generator client {
-  provider     = "prisma-client"
-  output       = "../src/generated/prisma"
-  moduleFormat = "cjs"
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "cjs"
+  // Extensionless imports resolve under both tsc and Jest. Left unset, a fresh
+  // generate emits ".js" specifiers that ts-jest cannot map to the .ts sources.
+  importFileExtension = ""
 }
 
 datasource db {

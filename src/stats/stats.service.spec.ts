@@ -60,6 +60,18 @@ describe('StatsService', () => {
     },
   );
 
+  it.each([
+    ['2026-12-04T02:59:59.999Z', 2],
+    ['2026-12-04T03:00:00.000Z', 0],
+  ])('ends a streak at local midnight (%s)', async (now, currentStreak) => {
+    jest.setSystemTime(new Date(now));
+    goalsService.findOwned.mockResolvedValue(goal('America/Sao_Paulo'));
+
+    await expect(service.getGoalStats(userId, goalId)).resolves.toMatchObject({
+      currentStreak,
+    });
+  });
+
   it('does not read check-ins of a goal the user cannot see', async () => {
     goalsService.findOwned.mockRejectedValue(new NotFoundException());
 

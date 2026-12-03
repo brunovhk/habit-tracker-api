@@ -1,4 +1,4 @@
-# Habit & Goal Tracking API
+# <img src="assets/hero.png" alt="Habit & Goal Tracking API: daily check-ins and streaks that follow your timezone" width="100%">
 
 [![CI](https://github.com/brunovhk/habit-tracker-api/actions/workflows/ci.yml/badge.svg)](https://github.com/brunovhk/habit-tracker-api/actions/workflows/ci.yml)
 [![Coverage](https://codecov.io/gh/brunovhk/habit-tracker-api/graph/badge.svg)](https://codecov.io/gh/brunovhk/habit-tracker-api)

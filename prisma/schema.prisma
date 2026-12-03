@@ -10,6 +10,12 @@ generator client {
   importFileExtension = ""
 }
 
+generator erd {
+  provider     = "prisma-erd-generator"
+  output       = "../assets/ERD.md"
+  disableEmoji = true
+}
+
 datasource db {
   provider = "postgresql"
 }

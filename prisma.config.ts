@@ -5,6 +5,7 @@ export default defineConfig({
   schema: 'prisma/schema.prisma',
   migrations: {
     path: 'prisma/migrations',
+    seed: 'ts-node prisma/seed.ts',
   },
   datasource: {
     // Read lazily so `prisma generate` works without a database (e.g. Docker

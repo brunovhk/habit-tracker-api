@@ -127,6 +127,35 @@ describe('Check-ins (e2e)', () => {
     await expect(listDates('2025-01')).resolves.toEqual([]);
   });
 
+  it('deletes one check-in and updates the statistics', async () => {
+    for (const date of ['2025-01-01', '2025-01-02']) {
+      await owner.call('post', path, { date }).expect(201);
+    }
+
+    await owner.call('delete', `${path}/2025-01-02`).expect(204);
+    await owner.call('delete', `${path}/2025-01-02`).expect(404);
+
+    await expect(listDates('2025-01')).resolves.toEqual(['2025-01-01']);
+    const stats = await owner.call('get', `/goals/${goalId}/stats`).expect(200);
+    expect(stats.body).toMatchObject({ longestStreak: 1, totalCheckIns: 1 });
+  });
+
+  it('rejects deleting an invalid date', async () => {
+    await owner.call('delete', `${path}/2025-02-30`).expect(400);
+    await owner.call('delete', `${path}/today`).expect(400);
+  });
+
+  it("cannot delete another user's check-in", async () => {
+    const intruder = await context.createUser();
+    await owner.call('post', path, { date: '2025-01-01' }).expect(201);
+
+    await intruder.call('delete', `${path}/2025-01-01`).expect(404);
+    await request(context.app.getHttpServer())
+      .delete(`${path}/2025-01-01`)
+      .expect(401);
+    await expect(listDates('2025-01')).resolves.toEqual(['2025-01-01']);
+  });
+
   it('deletes check-ins together with the goal', async () => {
     await owner.call('post', path, { date: '2025-01-01' }).expect(201);
 

@@ -16,6 +16,8 @@ describe('validateEnvironment', () => {
     expect(config.NODE_ENV).toBe(NodeEnvironment.Development);
     expect(config.JWT_ACCESS_TTL_SECONDS).toBe(900);
     expect(config.REFRESH_TOKEN_TTL_DAYS).toBe(7);
+    expect(config.AUTH_RATE_LIMIT).toBe(10);
+    expect(config.AUTH_RATE_LIMIT_TTL_SECONDS).toBe(60);
   });
 
   it('converts PORT from string to number', () => {
@@ -43,6 +45,15 @@ describe('validateEnvironment', () => {
       validateEnvironment({ ...required, JWT_SECRET: 'short' }),
     ).toThrow(/JWT_SECRET/);
   });
+
+  it.each(['AUTH_RATE_LIMIT', 'AUTH_RATE_LIMIT_TTL_SECONDS'])(
+    'throws when %s is not a positive integer',
+    (name) => {
+      expect(() => validateEnvironment({ ...required, [name]: '0' })).toThrow(
+        new RegExp(name),
+      );
+    },
+  );
 
   it('throws when NODE_ENV is not supported', () => {
     expect(() =>

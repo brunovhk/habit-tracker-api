@@ -28,6 +28,10 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm run build
+      - name: Check that the ERD diagram is up to date
+        run: |
+          npm run erd:sync
+          git diff --exit-code -- README.md assets/ERD.md
 
   test:
     name: Unit and E2E tests

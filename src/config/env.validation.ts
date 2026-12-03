@@ -41,6 +41,14 @@ export class EnvironmentVariables {
   @IsInt()
   @Min(1)
   REFRESH_TOKEN_TTL_DAYS: number = 7;
+
+  @IsInt()
+  @Min(1)
+  AUTH_RATE_LIMIT: number = 10;
+
+  @IsInt()
+  @Min(1)
+  AUTH_RATE_LIMIT_TTL_SECONDS: number = 60;
 }
 
 /**

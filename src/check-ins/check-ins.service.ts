@@ -77,6 +77,18 @@ export class CheckInsService {
     }
   }
 
+  /** Allowed on archived goals too, so mistakes in history can be fixed. */
+  async remove(userId: string, goalId: string, date: string): Promise<void> {
+    const goal = await this.goalsService.findOwned(userId, goalId);
+    const { count } = await this.prisma.checkIn.deleteMany({
+      where: { goalId: goal.id, date: toDatabaseDate(date) },
+    });
+
+    if (count === 0) {
+      throw new NotFoundException(`No check-in exists for ${date}`);
+    }
+  }
+
   async findByMonth(
     userId: string,
     goalId: string,

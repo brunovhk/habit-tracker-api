@@ -10,4 +10,6 @@ if (!testDatabaseUrl) {
 // E2E tests write data, so they never run against the development database.
 process.env.DATABASE_URL = testDatabaseUrl;
 process.env.NODE_ENV = 'test';
+// Suites register many users from one address; the limit has its own spec.
+process.env.AUTH_RATE_LIMIT = '100000';
 process.env.JWT_SECRET = randomBytes(32).toString('hex');

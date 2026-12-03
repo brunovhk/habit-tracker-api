@@ -18,7 +18,9 @@ describe('CheckInsService', () => {
     effectiveTimezone: 'America/Sao_Paulo',
     createdAt: new Date('2026-11-01T00:00:00Z'),
   };
-  const prisma = { checkIn: { create: jest.fn(), findMany: jest.fn() } };
+  const prisma = {
+    checkIn: { create: jest.fn(), findMany: jest.fn(), deleteMany: jest.fn() },
+  };
   const goalsService = { findOwned: jest.fn() };
   let service: CheckInsService;
 
@@ -123,6 +125,25 @@ describe('CheckInsService', () => {
     ).rejects.toBeInstanceOf(NotFoundException);
     expect(prisma.checkIn.create).not.toHaveBeenCalled();
     expect(prisma.checkIn.findMany).not.toHaveBeenCalled();
+  });
+
+  it('deletes the check-in of a day, even on an archived goal', async () => {
+    goalsService.findOwned.mockResolvedValue({ ...goal, isArchived: true });
+    prisma.checkIn.deleteMany.mockResolvedValue({ count: 1 });
+
+    await service.remove(userId, goal.id, '2026-11-30');
+
+    expect(prisma.checkIn.deleteMany).toHaveBeenCalledWith({
+      where: { goalId: goal.id, date: new Date('2026-11-30T00:00:00.000Z') },
+    });
+  });
+
+  it('reports a day without a check-in as not found', async () => {
+    prisma.checkIn.deleteMany.mockResolvedValue({ count: 0 });
+
+    await expect(
+      service.remove(userId, goal.id, '2026-11-30'),
+    ).rejects.toBeInstanceOf(NotFoundException);
   });
 
   it('filters by the bounds of the month', async () => {

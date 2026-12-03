@@ -3,6 +3,8 @@
 # ---------- Dependencies ----------
 FROM node:24-alpine AS deps
 WORKDIR /app
+# The ERD diagram is a repository asset; the image does not need to render it.
+ENV DISABLE_ERD=true
 COPY package.json package-lock.json ./
 COPY prisma ./prisma
 COPY prisma.config.ts ./
@@ -11,6 +13,8 @@ RUN npm ci
 # ---------- Build ----------
 FROM node:24-alpine AS build
 WORKDIR /app
+# The ERD diagram is a repository asset; the image does not need to render it.
+ENV DISABLE_ERD=true
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 RUN npx prisma generate && npm run build

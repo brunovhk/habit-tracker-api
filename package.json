@@ -1,6 +1,6 @@
 {
   "name": "habit-tracker-api",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "REST API for personal habit and goal tracking with timezone-aware streaks.",
   "author": "Bruno Vieira",
   "private": true,
@@ -93,5 +93,10 @@
   },
   "scarfSettings": {
     "enabled": false
+  },
+  "overrides": {
+    "effect": "^3.22.1",
+    "glob": "^14.0.6",
+    "minimatch": "^11.0.8"
   }
 }

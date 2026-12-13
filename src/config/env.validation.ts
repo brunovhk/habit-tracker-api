@@ -4,6 +4,7 @@ import {
   IsEnum,
   IsInt,
   IsNotEmpty,
+  IsOptional,
   IsString,
   Max,
   Min,
@@ -49,6 +50,11 @@ export class EnvironmentVariables {
   @IsInt()
   @Min(1)
   AUTH_RATE_LIMIT_TTL_SECONDS: number = 60;
+
+  /** Comma-separated origins allowed to call the API from a browser. Unset disables CORS. */
+  @IsOptional()
+  @IsString()
+  CORS_ORIGIN?: string;
 }
 
 /**

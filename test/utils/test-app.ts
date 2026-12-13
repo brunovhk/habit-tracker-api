@@ -4,7 +4,8 @@ import { Test, TestingModule } from '@nestjs/testing';
 import request from 'supertest';
 import { App } from 'supertest/types';
 import { AppModule } from '../../src/app.module';
-import { AuthTokensResponseDto } from '../../src/auth/dto/auth-tokens-response.dto';
+import { AccessTokenResponseDto } from '../../src/auth/dto/access-token-response.dto';
+import { configureHttp } from '../../src/config/http.config';
 import { createValidationPipe } from '../../src/config/validation-pipe.config';
 import { PrismaService } from '../../src/prisma/prisma.service';
 
@@ -27,6 +28,7 @@ export async function createTestContext(): Promise<TestContext> {
     imports: [AppModule],
   }).compile();
   const app: INestApplication<App> = moduleFixture.createNestApplication();
+  configureHttp(app);
   app.useGlobalPipes(createValidationPipe());
   await app.init();
 
@@ -49,7 +51,7 @@ export async function createTestContext(): Promise<TestContext> {
         .post('/auth/login')
         .send(credentials)
         .expect(200);
-      const { accessToken } = response.body as AuthTokensResponseDto;
+      const { accessToken } = response.body as AccessTokenResponseDto;
 
       return {
         call: (method, path, body): request.Test => {

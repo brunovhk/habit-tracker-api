@@ -17,12 +17,10 @@ interface OpenApiDocument {
   paths: Record<string, Record<string, Operation>>;
 }
 
-const PUBLIC_OPERATIONS = [
-  'get /',
-  'post /auth/register',
-  'post /auth/login',
-  'post /auth/refresh',
-];
+const PUBLIC_OPERATIONS = ['get /', 'post /auth/register', 'post /auth/login'];
+
+/** Authenticated by the refresh token cookie instead of a Bearer token. */
+const COOKIE_OPERATIONS = ['post /auth/refresh', 'post /auth/logout'];
 
 describe('OpenAPI document (e2e)', () => {
   let app: INestApplication<App>;
@@ -59,14 +57,19 @@ describe('OpenAPI document (e2e)', () => {
     await request(app.getHttpServer()).get('/docs').expect(200);
   });
 
-  it('requires Bearer auth on every non-public operation', () => {
+  it('requires Bearer auth, or the refresh cookie, on every non-public operation', () => {
     for (const [name, operation] of operations) {
-      const expected = PUBLIC_OPERATIONS.includes(name)
-        ? undefined
-        : [{ bearer: [] }];
+      let expected: Array<Record<string, string[]>> | undefined = [
+        { bearer: [] },
+      ];
+      if (PUBLIC_OPERATIONS.includes(name)) {
+        expected = undefined;
+      } else if (COOKIE_OPERATIONS.includes(name)) {
+        expected = [{ refresh_token: [] }];
+      }
       expect([name, operation.security]).toEqual([name, expected]);
     }
-    expect(operations).toHaveLength(14);
+    expect(operations).toHaveLength(15);
   });
 
   it('describes every error response with the error schema', () => {

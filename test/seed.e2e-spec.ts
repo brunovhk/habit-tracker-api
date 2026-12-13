@@ -6,7 +6,7 @@ import {
   DEMO_TIMEZONE,
   seedDatabase,
 } from '../prisma/seed-database';
-import { AuthTokensResponseDto } from '../src/auth/dto/auth-tokens-response.dto';
+import { AccessTokenResponseDto } from '../src/auth/dto/access-token-response.dto';
 import { getLocalDate } from '../src/common/date/local-date';
 import { createTestContext, TestContext } from './utils/test-app';
 
@@ -52,7 +52,7 @@ describe('Database seed (e2e)', () => {
       .post('/auth/login')
       .send({ email: DEMO_EMAIL, password })
       .expect(200);
-    const { accessToken } = login.body as AuthTokensResponseDto;
+    const { accessToken } = login.body as AccessTokenResponseDto;
 
     const stats = await request(server)
       .get(`/goals/${DEMO_GOALS[0].id}/stats`)

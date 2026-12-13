@@ -10,14 +10,20 @@ import * as argon2 from 'argon2';
 import { isPrismaError, PrismaErrorCode } from '../common/prisma/prisma-errors';
 import { Prisma } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
-import { AuthTokensResponseDto } from './dto/auth-tokens-response.dto';
 import { LoginDto } from './dto/login.dto';
 import { RegisterDto } from './dto/register.dto';
 import { UserResponseDto } from './dto/user-response.dto';
 import type { AccessTokenPayload } from './interfaces/authenticated-user.interface';
+import type { TokenPair } from './interfaces/token-pair.interface';
 
 const MILLISECONDS_PER_DAY = 24 * 60 * 60 * 1000;
 const REFRESH_TOKEN_BYTES = 32;
+
+/** How the refresh token cookie must be issued, derived from the configuration. */
+export interface RefreshCookieSettings {
+  ttlDays: number;
+  secure: boolean;
+}
 
 interface TokenOwner {
   id: string;
@@ -69,7 +75,7 @@ export class AuthService {
     }
   }
 
-  async login(dto: LoginDto): Promise<AuthTokensResponseDto> {
+  async login(dto: LoginDto): Promise<TokenPair> {
     const user = await this.prisma.user.findUnique({
       where: { email: dto.email },
       select: { id: true, email: true, passwordHash: true },
@@ -93,7 +99,7 @@ export class AuthService {
    * Exchanges a refresh token for a new token pair. Each token is single-use:
    * presenting a revoked one is treated as theft and ends every session.
    */
-  async refresh(refreshToken: string): Promise<AuthTokensResponseDto> {
+  async refresh(refreshToken: string): Promise<TokenPair> {
     const stored = await this.prisma.refreshToken.findUnique({
       where: { tokenHash: hashRefreshToken(refreshToken) },
       include: { user: { select: { id: true, email: true } } },
@@ -130,12 +136,41 @@ export class AuthService {
     return tokens;
   }
 
-  /** Revokes a refresh token owned by the user. Safe to call repeatedly. */
-  async logout(userId: string, refreshToken: string): Promise<void> {
+  getRefreshCookieSettings(): RefreshCookieSettings {
+    return {
+      ttlDays: this.configService.getOrThrow<number>('REFRESH_TOKEN_TTL_DAYS'),
+      secure: this.configService.get<string>('NODE_ENV') === 'production',
+    };
+  }
+
+  /** Returns the profile of the signed-in user. */
+  async getProfile(userId: string): Promise<UserResponseDto> {
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: {
+        id: true,
+        email: true,
+        name: true,
+        timezone: true,
+        createdAt: true,
+      },
+    });
+
+    if (!user) {
+      throw new UnauthorizedException('User no longer exists');
+    }
+
+    return user;
+  }
+
+  /**
+   * Revokes a refresh token. Holding the token is the credential, so no access
+   * token is needed, and revoking an unknown or already revoked token is a no-op.
+   */
+  async logout(refreshToken: string): Promise<void> {
     await this.prisma.refreshToken.updateMany({
       where: {
         tokenHash: hashRefreshToken(refreshToken),
-        userId,
         revokedAt: null,
       },
       data: { revokedAt: new Date() },
@@ -145,7 +180,7 @@ export class AuthService {
   private async issueTokens(
     user: TokenOwner,
     client: Prisma.TransactionClient,
-  ): Promise<AuthTokensResponseDto> {
+  ): Promise<TokenPair> {
     const payload: AccessTokenPayload = { sub: user.id, email: user.email };
     const accessToken = await this.jwtService.signAsync(payload);
     const refreshToken = randomBytes(REFRESH_TOKEN_BYTES).toString('base64url');

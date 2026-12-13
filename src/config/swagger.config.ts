@@ -12,7 +12,7 @@ export function setupSwagger(app: INestApplication): void {
       'Track goals with daily check-ins and timezone-aware streaks. ' +
         'Register, log in, then paste the `accessToken` into **Authorize**.',
     )
-    .setVersion('1.0.1')
+    .setVersion('2.0.0')
     .setLicense('MIT', 'https://opensource.org/license/mit')
     .addBearerAuth()
     .addCookieAuth('refresh_token')

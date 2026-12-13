@@ -96,7 +96,7 @@ Open http://localhost:3000/docs and use **Try it out** on each step.
 
 To explore ready-made history instead, run the seed and log in as `demo@example.com`.
 
-Access tokens last 15 minutes. Use `POST /auth/refresh` to get a new pair.
+Access tokens last 15 minutes and are returned in the response body. The refresh token is never in a response body: login and refresh set it as an `HttpOnly`, `SameSite=Strict` cookie named `refresh_token`, scoped to `/auth` (and `Secure` when `NODE_ENV=production`). Call `POST /auth/refresh` with that cookie to get a new access token and a rotated cookie. Browser clients must send requests with credentials.
 
 ## Endpoints
 
@@ -104,9 +104,10 @@ Access tokens last 15 minutes. Use `POST /auth/refresh` to get a new pair.
 | --- | --- | --- | --- |
 | `GET` | `/` | Public | Liveness check |
 | `POST` | `/auth/register` | Public | Create an account |
-| `POST` | `/auth/login` | Public | Get a token pair |
-| `POST` | `/auth/refresh` | Public | Rotate a refresh token |
-| `POST` | `/auth/logout` | Bearer | Revoke a refresh token |
+| `POST` | `/auth/login` | Public | Get an access token and set the refresh cookie |
+| `POST` | `/auth/refresh` | Cookie | Rotate the refresh cookie into a new access token |
+| `GET` | `/auth/me` | Bearer | Get the signed-in user |
+| `POST` | `/auth/logout` | Cookie | Revoke the refresh token and clear the cookie |
 | `POST` | `/goals` | Bearer | Create a goal |
 | `GET` | `/goals?archived=` | Bearer | List goals, newest first |
 | `GET` | `/goals/:id` | Bearer | Get a goal |
@@ -207,6 +208,7 @@ npm run start:dev
 | `REFRESH_TOKEN_TTL_DAYS` | No | `7` | Refresh token lifetime |
 | `AUTH_RATE_LIMIT` | No | `10` | Requests per window on register, login and refresh |
 | `AUTH_RATE_LIMIT_TTL_SECONDS` | No | `60` | Rate limit window |
+| `CORS_ORIGIN` | No | none | Comma-separated browser origins allowed to call the API with credentials. CORS is off when unset. Use the SPA's exact origin, on the same root domain as the API, so the `SameSite=Strict` cookie is sent |
 
 Docker Compose also requires `POSTGRES_USER`, `POSTGRES_PASSWORD` and `POSTGRES_DB`. See [`.env.example`](.env.example).
 

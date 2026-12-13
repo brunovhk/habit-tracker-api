@@ -10,7 +10,6 @@ import {
   UnauthorizedException,
   UseGuards,
 } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
 import {
   ApiBearerAuth,
   ApiCookieAuth,
@@ -39,10 +38,7 @@ import { ErrorResponseDto } from '../common/dto/error-response.dto';
 @ApiTags('auth')
 @Controller('auth')
 export class AuthController {
-  constructor(
-    private readonly authService: AuthService,
-    private readonly configService: ConfigService,
-  ) {}
+  constructor(private readonly authService: AuthService) {}
 
   @Public()
   @UseGuards(ThrottlerGuard)
@@ -141,7 +137,10 @@ export class AuthController {
         await this.authService.refresh(refreshToken),
       );
     } catch (error: unknown) {
-      clearRefreshCookie(response, this.isSecure());
+      clearRefreshCookie(
+        response,
+        this.authService.getRefreshCookieSettings().secure,
+      );
       throw error;
     }
   }
@@ -177,23 +176,18 @@ export class AuthController {
     if (refreshToken) {
       await this.authService.logout(refreshToken);
     }
-    clearRefreshCookie(response, this.isSecure());
+    clearRefreshCookie(
+      response,
+      this.authService.getRefreshCookieSettings().secure,
+    );
   }
 
   private respondWithTokens(
     response: Response,
     tokens: TokenPair,
   ): AccessTokenResponseDto {
-    setRefreshCookie(
-      response,
-      tokens.refreshToken,
-      this.configService.getOrThrow<number>('REFRESH_TOKEN_TTL_DAYS'),
-      this.isSecure(),
-    );
+    const { ttlDays, secure } = this.authService.getRefreshCookieSettings();
+    setRefreshCookie(response, tokens.refreshToken, ttlDays, secure);
     return { accessToken: tokens.accessToken };
-  }
-
-  private isSecure(): boolean {
-    return this.configService.get<string>('NODE_ENV') === 'production';
   }
 }

@@ -19,6 +19,12 @@ import type { TokenPair } from './interfaces/token-pair.interface';
 const MILLISECONDS_PER_DAY = 24 * 60 * 60 * 1000;
 const REFRESH_TOKEN_BYTES = 32;
 
+/** How the refresh token cookie must be issued, derived from the configuration. */
+export interface RefreshCookieSettings {
+  ttlDays: number;
+  secure: boolean;
+}
+
 interface TokenOwner {
   id: string;
   email: string;
@@ -128,6 +134,13 @@ export class AuthService {
     }
 
     return tokens;
+  }
+
+  getRefreshCookieSettings(): RefreshCookieSettings {
+    return {
+      ttlDays: this.configService.getOrThrow<number>('REFRESH_TOKEN_TTL_DAYS'),
+      secure: this.configService.get<string>('NODE_ENV') === 'production',
+    };
   }
 
   /** Returns the profile of the signed-in user. */

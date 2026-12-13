@@ -200,6 +200,36 @@ describe('AuthService', () => {
     });
   });
 
+  describe('getRefreshCookieSettings', () => {
+    it.each([
+      ['production', true],
+      ['development', false],
+    ])(
+      'marks the cookie secure only in production (%s)',
+      async (nodeEnv, secure) => {
+        const moduleRef = await Test.createTestingModule({
+          providers: [
+            AuthService,
+            { provide: PrismaService, useValue: prisma },
+            { provide: JwtService, useValue: new JwtService({ secret: 'x' }) },
+            {
+              provide: ConfigService,
+              useValue: {
+                getOrThrow: (): number => 14,
+                get: (): string => nodeEnv,
+              },
+            },
+          ],
+        }).compile();
+
+        expect(moduleRef.get(AuthService).getRefreshCookieSettings()).toEqual({
+          ttlDays: 14,
+          secure,
+        });
+      },
+    );
+  });
+
   describe('getProfile', () => {
     it('returns the profile without sensitive fields', async () => {
       prisma.user.findUnique.mockResolvedValue({ ...user, name: null });

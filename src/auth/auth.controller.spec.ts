@@ -1,5 +1,4 @@
 import { UnauthorizedException } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
 import type { Request, Response } from 'express';
 import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
@@ -12,6 +11,7 @@ describe('AuthController', () => {
     refresh: jest.fn(),
     logout: jest.fn(),
     getProfile: jest.fn(),
+    getRefreshCookieSettings: jest.fn(),
   };
   const response = { cookie: jest.fn(), clearCookie: jest.fn() };
   const asResponse = (): Response => response as unknown as Response;
@@ -19,14 +19,13 @@ describe('AuthController', () => {
     ({ cookies }) as unknown as Request;
 
   // Built directly: the controller's ThrottlerGuard needs the throttler module.
-  const createController = (nodeEnv: string): AuthController =>
-    new AuthController(
-      authService as unknown as AuthService,
-      {
-        getOrThrow: (): number => 7,
-        get: (): string => nodeEnv,
-      } as unknown as ConfigService,
-    );
+  const createController = (secure: boolean): AuthController => {
+    authService.getRefreshCookieSettings.mockReturnValue({
+      ttlDays: 7,
+      secure,
+    });
+    return new AuthController(authService as unknown as AuthService);
+  };
 
   beforeEach(() => {
     jest.resetAllMocks();
@@ -35,7 +34,7 @@ describe('AuthController', () => {
   describe('login', () => {
     it('returns only the access token and sets the refresh cookie', async () => {
       authService.login.mockResolvedValue(tokens);
-      const controller = createController('development');
+      const controller = createController(false);
 
       const result = await controller.login(
         { email: 'jane@example.com', password: 'secret' },
@@ -52,7 +51,7 @@ describe('AuthController', () => {
 
     it('marks the cookie Secure in production', async () => {
       authService.login.mockResolvedValue(tokens);
-      const controller = createController('production');
+      const controller = createController(true);
 
       await controller.login(
         { email: 'jane@example.com', password: 'secret' },
@@ -70,7 +69,7 @@ describe('AuthController', () => {
   describe('refresh', () => {
     it('rotates the cookie and returns the new access token', async () => {
       authService.refresh.mockResolvedValue(tokens);
-      const controller = createController('development');
+      const controller = createController(false);
 
       const result = await controller.refresh(
         requestWith({ [REFRESH_COOKIE_NAME]: 'old' }),
@@ -83,7 +82,7 @@ describe('AuthController', () => {
     });
 
     it('rejects a request without the cookie before touching the service', async () => {
-      const controller = createController('development');
+      const controller = createController(false);
 
       await expect(
         controller.refresh(requestWith({}), asResponse()),
@@ -93,7 +92,7 @@ describe('AuthController', () => {
 
     it('clears the cookie when the service rejects the token', async () => {
       authService.refresh.mockRejectedValue(new UnauthorizedException());
-      const controller = createController('development');
+      const controller = createController(false);
 
       await expect(
         controller.refresh(
@@ -109,7 +108,7 @@ describe('AuthController', () => {
   describe('logout', () => {
     it('revokes the cookie token and clears the cookie', async () => {
       authService.logout.mockResolvedValue(undefined);
-      const controller = createController('development');
+      const controller = createController(false);
 
       await controller.logout(
         requestWith({ [REFRESH_COOKIE_NAME]: 'active' }),
@@ -121,7 +120,7 @@ describe('AuthController', () => {
     });
 
     it('only clears the cookie when none was sent', async () => {
-      const controller = createController('development');
+      const controller = createController(false);
 
       await controller.logout(requestWith({}), asResponse());
 
@@ -134,7 +133,7 @@ describe('AuthController', () => {
     it('returns the profile of the authenticated user', async () => {
       const profile = { id: 'user-id', email: 'jane@example.com' };
       authService.getProfile.mockResolvedValue(profile);
-      const controller = createController('development');
+      const controller = createController(false);
 
       await expect(controller.me(profile)).resolves.toBe(profile);
       expect(authService.getProfile).toHaveBeenCalledWith('user-id');

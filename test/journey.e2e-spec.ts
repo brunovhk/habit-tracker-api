@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import request from 'supertest';
-import { AuthTokensResponseDto } from '../src/auth/dto/auth-tokens-response.dto';
+import { AccessTokenResponseDto } from '../src/auth/dto/access-token-response.dto';
 import { CheckInResponseDto } from '../src/check-ins/dto/check-in-response.dto';
 import { GoalResponseDto } from '../src/goals/dto/goal-response.dto';
 import { createTestContext, TestContext } from './utils/test-app';
@@ -27,7 +27,7 @@ describe('User journey (e2e)', () => {
       .post('/auth/login')
       .send(credentials)
       .expect(200);
-    const { accessToken } = login.body as AuthTokensResponseDto;
+    const { accessToken } = login.body as AccessTokenResponseDto;
     const authorization = `Bearer ${accessToken}`;
 
     const created = await request(server)

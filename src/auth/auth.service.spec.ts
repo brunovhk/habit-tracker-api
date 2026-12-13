@@ -200,18 +200,41 @@ describe('AuthService', () => {
     });
   });
 
+  describe('getProfile', () => {
+    it('returns the profile without sensitive fields', async () => {
+      prisma.user.findUnique.mockResolvedValue({ ...user, name: null });
+
+      await service.getProfile(user.id);
+
+      expect(prisma.user.findUnique).toHaveBeenCalledWith({
+        where: { id: user.id },
+        select: {
+          id: true,
+          email: true,
+          name: true,
+          timezone: true,
+          createdAt: true,
+        },
+      });
+    });
+
+    it('rejects a user that no longer exists', async () => {
+      prisma.user.findUnique.mockResolvedValue(null);
+
+      await expect(service.getProfile(user.id)).rejects.toBeInstanceOf(
+        UnauthorizedException,
+      );
+    });
+  });
+
   describe('logout', () => {
-    it('revokes only a token owned by the user', async () => {
+    it('revokes the presented token that is still active', async () => {
       const token = randomUUID();
 
-      await service.logout(user.id, token);
+      await service.logout(token);
 
       expect(prisma.refreshToken.updateMany).toHaveBeenCalledWith({
-        where: {
-          tokenHash: hashRefreshToken(token),
-          userId: user.id,
-          revokedAt: null,
-        },
+        where: { tokenHash: hashRefreshToken(token), revokedAt: null },
         data: { revokedAt: expect.any(Date) as Date },
       });
     });

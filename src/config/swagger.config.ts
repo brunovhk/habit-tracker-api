@@ -15,6 +15,7 @@ export function setupSwagger(app: INestApplication): void {
     .setVersion('1.0.1')
     .setLicense('MIT', 'https://opensource.org/license/mit')
     .addBearerAuth()
+    .addCookieAuth('refresh_token')
     .build();
 
   SwaggerModule.setup(

@@ -60,7 +60,7 @@ npm run prisma:deploy   # apply migrations (the container already does this)
 npm run db:seed         # create the demo account and its history
 ```
 
-The seed creates `demo@example.com` (password: your `SEED_USER_PASSWORD`) with three goals and two months of check-ins. It recreates only that account, so it is safe to run again. The history ends today, or on `SEED_ANCHOR_DATE` if set.
+The seed creates `demo@example.com` (password: your `SEED_USER_PASSWORD`) with eleven goals (two archived) and five months of check-ins. The goals cover a long live streak, a recent break, a weekday-only habit, a brand-new goal, an untouched one and a few notes, so every screen has data to show. It recreates only that account, so it is safe to run again. The history ends today, or on `SEED_ANCHOR_DATE` if set, and the same date always gives the same rows.
 
 During development, `npm run prisma:migrate` creates new migrations.
 

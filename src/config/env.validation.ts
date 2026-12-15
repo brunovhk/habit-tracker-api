@@ -55,6 +55,15 @@ export class EnvironmentVariables {
   @IsOptional()
   @IsString()
   CORS_ORIGIN?: string;
+
+  /**
+   * How Express reads the client address behind a reverse proxy: a number of
+   * proxy hops (`1`), `true`, `false` or a list of trusted addresses
+   * (`loopback, 172.16.0.0/12`). Unset trusts no proxy.
+   */
+  @IsOptional()
+  @IsString()
+  TRUST_PROXY?: string;
 }
 
 /**

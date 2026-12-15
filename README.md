@@ -209,6 +209,7 @@ npm run start:dev
 | `AUTH_RATE_LIMIT` | No | `10` | Requests per window on register, login and refresh |
 | `AUTH_RATE_LIMIT_TTL_SECONDS` | No | `60` | Rate limit window |
 | `CORS_ORIGIN` | No | none | Comma-separated browser origins allowed to call the API with credentials. CORS is off when unset. Use the SPA's exact origin, on the same root domain as the API, so the `SameSite=Strict` cookie is sent |
+| `TRUST_PROXY` | No | none | Set it behind a reverse proxy so the rate limit counts each client instead of the proxy: the number of proxies in front of the API (usually `1`), `true`, or trusted addresses such as `loopback, 172.16.0.0/12`. Leave it unset when clients connect directly, because a client could then spoof `X-Forwarded-For` |
 
 Docker Compose also requires `POSTGRES_USER`, `POSTGRES_PASSWORD` and `POSTGRES_DB`. See [`.env.example`](.env.example).
 
@@ -247,7 +248,7 @@ test/          E2E tests
 ## Known limitations
 
 - Every day is expected; goals have no weekly frequency.
-- Rate limit counters are in memory and per instance. Behind a reverse proxy, all clients share the proxy's address unless Express `trust proxy` is configured.
+- Rate limit counters are in memory and per instance. Behind a reverse proxy, all clients share the proxy's address unless `TRUST_PROXY` is set.
 - Access tokens remain valid until they expire, even after logout.
 - The goal list is not paginated.
 - A user's timezone cannot be changed after registration.

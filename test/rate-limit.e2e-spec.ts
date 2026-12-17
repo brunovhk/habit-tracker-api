@@ -45,7 +45,7 @@ describe('Authentication rate limit (e2e)', () => {
 
   it('does not limit other routes', async () => {
     for (let index = 0; index <= limit; index += 1) {
-      await request(app.getHttpServer()).get('/').expect(200);
+      await request(app.getHttpServer()).get('/').expect(302);
       await request(app.getHttpServer()).post('/auth/logout').expect(204);
     }
   });

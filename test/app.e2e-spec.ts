@@ -23,11 +23,11 @@ describe('AppController (e2e)', () => {
     await app.close();
   });
 
-  it('GET / responds with 200', () => {
+  it('GET / redirects to the API documentation', () => {
     return request(app.getHttpServer())
       .get('/')
-      .expect(200)
-      .expect('Hello World!');
+      .expect(302)
+      .expect('Location', '/docs');
   });
 
   it('connects to the database through PrismaService', async () => {

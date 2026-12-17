@@ -49,7 +49,7 @@ docker compose up --build -d
 ```
 
 - API: http://localhost:3000
-- Swagger UI: http://localhost:3000/docs
+- Swagger UI: http://localhost:3000/docs (the root, http://localhost:3000/, redirects here)
 - OpenAPI document: http://localhost:3000/docs-json
 
 ## Database migrations and seed

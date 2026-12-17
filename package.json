@@ -27,6 +27,8 @@
     "prisma:deploy": "prisma migrate deploy",
     "postinstall": "prisma generate",
     "db:seed": "prisma db seed",
+    "build:seed": "tsc -p tsconfig.seed.json",
+    "db:seed:prod": "node dist-seed/prisma/seed.js",
     "erd:sync": "prisma generate && node scripts/embed-erd.mjs"
   },
   "jest": {

@@ -1,18 +1,16 @@
-import { Controller, Get } from '@nestjs/common';
+import { Controller, Get, HttpStatus, Redirect } from '@nestjs/common';
 import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
-import { AppService } from './app.service';
 import { Public } from './auth/decorators/public.decorator';
+import { SWAGGER_PATH } from './config/swagger.config';
 
 @ApiTags('app')
 @Controller()
 export class AppController {
-  constructor(private readonly appService: AppService) {}
-
+  /** The root has no resource of its own, so it sends visitors to the documentation. */
   @Public()
   @Get()
-  @ApiOperation({ summary: 'Basic liveness check' })
-  @ApiResponse({ status: 200, description: 'The API is running.' })
-  getHello(): string {
-    return this.appService.getHello();
-  }
+  @Redirect(`/${SWAGGER_PATH}`, HttpStatus.FOUND)
+  @ApiOperation({ summary: 'Redirect to the API documentation' })
+  @ApiResponse({ status: 302, description: 'Redirects to Swagger UI.' })
+  redirectToDocs(): void {}
 }

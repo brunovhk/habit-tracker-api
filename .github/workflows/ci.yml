@@ -28,6 +28,7 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm run build
+      - run: npm run build:seed
       - name: Check that the ERD diagram is up to date
         run: |
           npm run erd:sync

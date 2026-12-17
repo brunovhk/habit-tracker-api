@@ -17,7 +17,7 @@ WORKDIR /app
 ENV DISABLE_ERD=true
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
-RUN npx prisma generate && npm run build
+RUN npx prisma generate && npm run build && npm run build:seed
 
 # ---------- Production dependencies ----------
 FROM node:24-alpine AS prod-deps
@@ -34,6 +34,8 @@ WORKDIR /app
 
 COPY --from=prod-deps --chown=node:node /app/node_modules ./node_modules
 COPY --from=build --chown=node:node /app/dist ./dist
+# The demo seed, compiled so it runs in this image: `npm run db:seed:prod`.
+COPY --from=build --chown=node:node /app/dist-seed ./dist-seed
 COPY --chown=node:node package.json prisma.config.ts ./
 COPY --chown=node:node prisma ./prisma
 

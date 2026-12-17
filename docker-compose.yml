@@ -32,6 +32,7 @@ services:
       AUTH_RATE_LIMIT_TTL_SECONDS: ${AUTH_RATE_LIMIT_TTL_SECONDS:-60}
       CORS_ORIGIN: ${CORS_ORIGIN:-}
       TRUST_PROXY: ${TRUST_PROXY:-}
+      SEED_USER_PASSWORD: ${SEED_USER_PASSWORD:-}
     ports:
       - '${PORT:-3000}:${PORT:-3000}'
     depends_on:
